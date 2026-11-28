@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\HomeController;
+use App\Controllers\PageAController;
 use App\Core\Database;
 use App\Core\Router;
 use App\Core\View;
@@ -35,15 +37,24 @@ $userRepository = new UserRepository($pdo);
 $activityLoggerService = new ActivityLogger($eventRepository);
 $authService = new AuthService($userRepository, $activityLoggerService);
 
+
+// CONTROLLERS
 $authController = new AuthController($view, $authService);
+$pageAController = new PageAController($view, $authService);
 
-$router->get('/', function () use($authService) {
-    $user = $authService->currentUser();
-    
-    echo $user !== null ? "Logged as: " . $user->email : "Home | Not Logged In";
-});
+// VARIABLES
+$isLoggedIn = $authService->isLoggedIn();
 
-$router->get('/login', [$authController, 'showLogin']);
-$router->post('/login', [$authController, 'login']);
+if(!$isLoggedIn){
+    $router->get('/', fn() => header('Location: /login'));
+    $router->get('/login', [$authController, 'showLogin']);
+    $router->post('/login', [$authController, 'login']);
+}
+
+if($isLoggedIn) {
+    $router->get('/', fn() => header('Location: /page-a'));
+    $router->post('/logout', [$authController, 'logout']);
+    $router->get('/page-a', [$pageAController, 'pageA']);
+}
 
 $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);

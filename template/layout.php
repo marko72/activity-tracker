@@ -11,12 +11,18 @@
     <div class="container">
         <a class="navbar-brand" href="/">Activity Tracker</a>
         <div class="navbar-nav">
+            <?php if(isset($currentUser)): ?>
             <a class="nav-link" href="/page-a">Page A</a>
             <a class="nav-link" href="/page-b">Page B</a>
-            <a class="nav-link" href="/stats">Statistics</a>
-            <a class="nav-link" href="/reports">Reports</a>
+            <!-- <a class="nav-link" href="/stats">Statistics</a>
+            <a class="nav-link" href="/reports">Reports</a> -->
+            <form method="post" action="/logout">
+                <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+            </form>
+            <?php else: ?>
             <a class="nav-link" href="/login">Login</a>
             <a class="nav-link" href="/register">Register</a>
+            <?php endif; ?>
         </div>
     </div>
 </nav>

@@ -39,4 +39,21 @@ final class AuthService
 
         return $id !== null ? $this->userRepository->findById($id) : null;
     }
+
+    public function logout(): void
+    {
+        $userId = $_SESSION['user_id'] ?? null;
+
+        if($userId !== null) {
+            $this->activityLogger->log($userId, Action::Logout);
+        }
+
+        $_SESSION = [];
+        session_destroy();
+    }
+
+    public function isLoggedIn(): bool
+    {
+        return isset($_SESSION['user_id']);
+    }
 }

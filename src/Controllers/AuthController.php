@@ -13,7 +13,10 @@ final class AuthController
 
     public function showLogin(): void
     {
-        echo $this->view->render('auth/login', ['title' => 'Login']);
+        echo $this->view->render('auth/login', [
+            'title' => 'Login',
+            'currentUser' => $this->authService->currentUser(),
+        ]);
     }
 
     public function login(): void
@@ -22,7 +25,7 @@ final class AuthController
         $password = $_POST['password'] ?? '';
 
         if ($this->authService->login($email, $password)) {
-            header('Location: /');
+            header('Location: /page-a');
             return;
         }
 
@@ -32,5 +35,12 @@ final class AuthController
             'error' => 'Invalid email or password.',
             'email' => $email,
         ]);
+    }
+
+    public function logout(): void 
+    {
+        $this->authService->logout();
+
+        header('Location: /login');
     }
 }
