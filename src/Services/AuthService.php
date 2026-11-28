@@ -10,7 +10,7 @@ use App\Repositories\UserRepository;
 
 final class AuthService
 {
-    public function __construct(private UserRepository $userRepository, private ActivityLogger $activityLogger) {}
+    public function __construct(private UserRepository $userRepository, private ActivityLoggerService $activityLogger) {}
 
     public function login(string $email, string $password): bool
     {

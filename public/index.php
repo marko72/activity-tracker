@@ -9,7 +9,7 @@ use App\Core\Router;
 use App\Core\View;
 use App\Repositories\EventRepository;
 use App\Repositories\UserRepository;
-use App\Services\ActivityLogger;
+use App\Services\ActivityLoggerService;
 use App\Services\AuthService;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -34,13 +34,13 @@ $eventRepository = new EventRepository($pdo);
 $userRepository = new UserRepository($pdo);
 
 // SERVICES
-$activityLoggerService = new ActivityLogger($eventRepository);
+$activityLoggerService = new ActivityLoggerService($eventRepository);
 $authService = new AuthService($userRepository, $activityLoggerService);
 
 
 // CONTROLLERS
 $authController = new AuthController($view, $authService);
-$pageAController = new PageAController($view, $authService);
+$pageAController = new PageAController($view, $authService, $activityLoggerService);
 
 // VARIABLES
 $isLoggedIn = $authService->isLoggedIn();
@@ -55,6 +55,7 @@ if($isLoggedIn) {
     $router->get('/', fn() => header('Location: /page-a'));
     $router->post('/logout', [$authController, 'logout']);
     $router->get('/page-a', [$pageAController, 'pageA']);
+    $router->post('/page-a/buy-cow', [$pageAController, 'buyCow']);
 }
 
 $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);

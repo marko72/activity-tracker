@@ -5,17 +5,30 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\View;
+use App\Models\Action;
+use App\Models\Target;
+use App\Services\ActivityLoggerService;
 use App\Services\AuthService;
+use Throwable;
 
 final class PageAController {
-    public function __construct(private View $view, private AuthService $authService)
+    public function __construct(private View $view, private AuthService $authService, private ActivityLoggerService $activityLoggerService)
     {
     }
 
-    public function pageA() 
+    public function pageA(): void
     {
-        // dd($this->authService->currentUser());
+        $currentUser = $this->authService->currentUser();
+        $this->activityLoggerService->log($currentUser->id, Action::ViewPage, Target::Page_A);
 
-        echo $this->view->render('page_a', ['currentUser' => $this->authService->currentUser()]);
+        echo $this->view->render('page_a', compact('currentUser'));
+    }
+
+    public function buyCow(): void 
+    {
+        $this->activityLoggerService->log($this->authService->currentUser()->id, Action::ButtonClick, Target::BuyCow);
+
+        header('Content-Type: application/json');
+        echo json_encode(['ok' => true]);
     }
 }
