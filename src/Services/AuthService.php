@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Action;
+use App\Models\User;
 use App\Repositories\UserRepository;
 
 final class AuthService
@@ -30,5 +31,12 @@ final class AuthService
         $_SESSION['user_id'] = $userId;
 
         $this->activityLogger->log($userId, Action::Login);
+    }
+
+    public function currentUser(): ?User 
+    {
+        $id = $_SESSION['user_id'] ?? null;
+
+        return $id !== null ? $this->userRepository->findById($id) : null;
     }
 }

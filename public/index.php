@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Controllers\AuthController;
 use App\Core\Database;
 use App\Core\Router;
 use App\Core\View;
@@ -26,17 +27,23 @@ $router = new Router();
 
 $view = new View(__DIR__ . '/../template');
 
-$router->get('/', fn() => print 'HOME');
+// REPOSITORIES
+$eventRepository = new EventRepository($pdo);
+$userRepository = new UserRepository($pdo);
 
-$router->get('/test-login', function() use($pdo) {
-    $eventRepository = new EventRepository($pdo);
-    $userRepository = new UserRepository($pdo);
-    $activityLoggerService = new ActivityLogger($eventRepository);
-    $authService = new AuthService($userRepository, $activityLoggerService);
+// SERVICES
+$activityLoggerService = new ActivityLogger($eventRepository);
+$authService = new AuthService($userRepository, $activityLoggerService);
 
-    dd($authService->login('admin@example.com', 'admin123'));
+$authController = new AuthController($view, $authService);
+
+$router->get('/', function () use($authService) {
+    $user = $authService->currentUser();
+    
+    echo $user !== null ? "Logged as: " . $user->email : "Home | Not Logged In";
 });
 
-$router->get('/login', fn() => print $view->render('auth/login', ['title' => 'Login']));
+$router->get('/login', [$authController, 'showLogin']);
+$router->post('/login', [$authController, 'login']);
 
 $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
