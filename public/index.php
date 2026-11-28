@@ -46,8 +46,12 @@ $isLoggedIn = $authService->isLoggedIn();
 
 if(!$isLoggedIn){
     $router->get('/', fn() => header('Location: /login'));
+
     $router->get('/login', [$authController, 'showLogin']);
     $router->post('/login', [$authController, 'login']);
+    
+    $router->get('/register', [$authController, 'showRegister']);
+    $router->post('/register', [$authController, 'register']);
 }
 
 if($isLoggedIn) {

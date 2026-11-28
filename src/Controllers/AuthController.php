@@ -43,4 +43,34 @@ final class AuthController
 
         header('Location: /login');
     }
+
+    public function showRegister(): void 
+    {
+        echo $this->view->render('/auth/register', ['title' => 'Registration']);
+    }
+
+    public function register(): void 
+    {
+        $email = trim($_POST['email'] ?? '');
+        if(!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            echo $this->view->render('/auth/register', ['title' => 'Registration', 'email' => $email, 'error' => 'Email not valid']);
+            return;
+        }
+
+        if($this->authService->emailAlreadyExists($email)){
+            echo $this->view->render('/auth/register', ['title' => 'Registration', 'email' => $email, 'error' => 'User with email already exists.']);
+            return;
+        }
+
+        $password = $_POST['password'] ?? '';
+
+        if(strlen($password) < 8) {
+            echo $this->view->render('/auth/register', ['title' => 'Registration', 'email' => $email, 'error' => 'Password must be at least 8 characters long.']);
+            return;
+        }
+
+        $this->authService->register($email, $password);
+        
+        header('Location: /page-a');
+    }
 }

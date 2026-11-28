@@ -10,7 +10,7 @@ use App\Repositories\UserRepository;
 
 final class AuthService
 {
-    public function __construct(private UserRepository $userRepository, private ActivityLoggerService $activityLogger) {}
+    public function __construct(private UserRepository $userRepository, private ActivityLoggerService $activityLoggerService) {}
 
     public function login(string $email, string $password): bool
     {
@@ -30,7 +30,7 @@ final class AuthService
         session_regenerate_id(true);
         $_SESSION['user_id'] = $userId;
 
-        $this->activityLogger->log($userId, Action::Login);
+        $this->activityLoggerService->log($userId, Action::Login);
     }
 
     public function currentUser(): ?User 
@@ -45,7 +45,7 @@ final class AuthService
         $userId = $_SESSION['user_id'] ?? null;
 
         if($userId !== null) {
-            $this->activityLogger->log($userId, Action::Logout);
+            $this->activityLoggerService->log($userId, Action::Logout);
         }
 
         $_SESSION = [];
@@ -55,5 +55,23 @@ final class AuthService
     public function isLoggedIn(): bool
     {
         return isset($_SESSION['user_id']);
+    }
+
+    public function register(string $email, string $password): int
+    {
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+        
+        $userId = $this->userRepository->insert($email, $passwordHash);
+
+        $this->activityLoggerService->log($userId, Action::Registration);
+        
+        $this->startSession($userId);
+
+        return $userId;
+    }
+
+    public function emailAlreadyExists(string $email): bool
+    {
+        return $this->userRepository->findByEmail($email) !== null;
     }
 }
