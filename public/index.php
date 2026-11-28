@@ -1,8 +1,12 @@
 <?php
-$pdo = new PDO(
-    sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', getenv('DB_HOST'), getenv('DB_NAME')),
-    getenv('DB_USER'),
-    getenv('DB_PASS'),
-    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-);
+declare(strict_types=1);
+
+use App\Core\Database;
+
+require __DIR__ . '/../vendor/autoload.php';
+$config = require __DIR__ . '/../config/config.php';
+
+
+$pdo = Database::connect($config['db']);
+
 echo 'PHP ' . PHP_VERSION . ' / MySQL ' . $pdo->query('SELECT VERSION()')->fetchColumn();
