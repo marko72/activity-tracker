@@ -1,0 +1,13 @@
+{
+    "name": "marko72/activity-tracker",
+    "description": "User activity tracking (technical task)",
+    "type": "project",
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}
