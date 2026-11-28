@@ -39,4 +39,18 @@ final class PageController {
         header('Content-Type: application/json');
         echo json_encode(['ok' => true]);
     }
+
+    public function download(): void
+    {
+        $currentUser = $this->authService->currentUser();
+        $this->activityLoggerService->log($currentUser->id, Action::ButtonClick, Target::Download);
+
+        $path = __DIR__ . '/../../storage/dummy.exe';
+
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="dummy.exe"');
+        header('Content-Length: '. filesize($path));
+
+        readfile($path);
+    }
 }

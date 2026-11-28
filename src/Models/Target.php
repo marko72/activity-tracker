@@ -9,4 +9,5 @@ enum Target: string
     case Page_A = 'page_a';
     case Page_B = 'page_b';
     case BuyCow = 'buy_cow';
+    case Download = 'download';
 }

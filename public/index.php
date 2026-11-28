@@ -57,6 +57,7 @@ if($isLoggedIn) {
     $router->post('/page-a/buy-cow', [$pageController, 'buyCow']);
 
     $router->get('/page-b', [$pageController, 'pageB']);
+    $router->post('/page-b/download', [$pageController, 'download']);
 }
 
 $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
