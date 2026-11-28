@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Models\Action;
+use App\Repositories\UserRepository;
+
+final class AuthService
+{
+    public function __construct(private UserRepository $userRepository, private ActivityLogger $activityLogger) {}
+
+    public function login(string $email, string $password): bool
+    {
+        $user = $this->userRepository->findByEmail($email);
+
+        if($user === null || !password_verify($password, $user->passwordHash)){
+            return false;
+        }
+
+        $this->startSession($user->id);
+
+        return true;
+    }
+
+    private function startSession(int $userId): void
+    {
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = $userId;
+
+        $this->activityLogger->log($userId, Action::Login);
+    }
+}
