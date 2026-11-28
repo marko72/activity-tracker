@@ -11,7 +11,7 @@ use App\Services\ActivityLoggerService;
 use App\Services\AuthService;
 use Throwable;
 
-final class PageAController {
+final class PageController {
     public function __construct(private View $view, private AuthService $authService, private ActivityLoggerService $activityLoggerService)
     {
     }
@@ -22,6 +22,14 @@ final class PageAController {
         $this->activityLoggerService->log($currentUser->id, Action::ViewPage, Target::Page_A);
 
         echo $this->view->render('page_a', compact('currentUser'));
+    }
+
+    public function pageB(): void
+    {
+        $currentUser = $this->authService->currentUser();
+        $this->activityLoggerService->log($currentUser->id, Action::ViewPage, Target::Page_B);
+
+        echo $this->view->render('page_b', compact('currentUser'));
     }
 
     public function buyCow(): void 

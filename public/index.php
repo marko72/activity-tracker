@@ -2,8 +2,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
-use App\Controllers\HomeController;
-use App\Controllers\PageAController;
+use App\Controllers\PageController;
 use App\Core\Database;
 use App\Core\Router;
 use App\Core\View;
@@ -40,7 +39,7 @@ $authService = new AuthService($userRepository, $activityLoggerService);
 
 // CONTROLLERS
 $authController = new AuthController($view, $authService);
-$pageAController = new PageAController($view, $authService, $activityLoggerService);
+$pageController = new PageController($view, $authService, $activityLoggerService);
 
 // VARIABLES
 $isLoggedIn = $authService->isLoggedIn();
@@ -54,8 +53,10 @@ if(!$isLoggedIn){
 if($isLoggedIn) {
     $router->get('/', fn() => header('Location: /page-a'));
     $router->post('/logout', [$authController, 'logout']);
-    $router->get('/page-a', [$pageAController, 'pageA']);
-    $router->post('/page-a/buy-cow', [$pageAController, 'buyCow']);
+    $router->get('/page-a', [$pageController, 'pageA']);
+    $router->post('/page-a/buy-cow', [$pageController, 'buyCow']);
+
+    $router->get('/page-b', [$pageController, 'pageB']);
 }
 
 $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
