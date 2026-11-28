@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\PageController;
+use App\Controllers\ReportController;
 use App\Core\Database;
 use App\Core\Router;
 use App\Core\View;
@@ -40,6 +41,7 @@ $authService = new AuthService($userRepository, $activityLoggerService);
 // CONTROLLERS
 $authController = new AuthController($view, $authService);
 $pageController = new PageController($view, $authService, $activityLoggerService);
+$reportController = new ReportController($view, $eventRepository, $authService);
 
 // VARIABLES
 $isLoggedIn = $authService->isLoggedIn();
@@ -55,6 +57,7 @@ if(!$isLoggedIn){
 }
 
 if($isLoggedIn) {
+    
     $router->get('/', fn() => header('Location: /page-a'));
     $router->post('/logout', [$authController, 'logout']);
     $router->get('/page-a', [$pageController, 'pageA']);
@@ -62,6 +65,10 @@ if($isLoggedIn) {
 
     $router->get('/page-b', [$pageController, 'pageB']);
     $router->post('/page-b/download', [$pageController, 'download']);
+
+    if($authService->currentUser()->isAdmin()) {
+        $router->get('/reports', [$reportController, 'report']);
+    }
 }
 
 $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
