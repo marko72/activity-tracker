@@ -51,7 +51,7 @@ final class StatController {
         ];
     }
 
-    public function prepareFilters(): array
+    private function prepareFilters(): array
     {
         $filters = $_GET ?? [];
         $allowedFilters = [
