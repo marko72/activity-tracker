@@ -36,4 +36,20 @@ final class UserRepository {
 
         return (int) $this->pdo->lastInsertId();
     }
+
+    public function all(?array $fields = []) 
+    {
+        $sql = 'SELECT ';
+        if(!empty($fields)) {
+            $sql .= implode(', ', $fields);
+        }
+
+        if(empty($fields)) {
+            $sql .= "* ";
+        }
+
+        $sql .= " FROM users";
+
+        return $this->pdo->query($sql)->fetchAll(PDO::FETCH_CLASS);
+    }
 }

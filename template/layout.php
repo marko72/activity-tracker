@@ -15,6 +15,7 @@
                 <a class="nav-link" href="/page-a">Page A</a>
                 <a class="nav-link" href="/page-b">Page B</a>
                 <?php if($currentUser->isAdmin()): ?>
+                    <a class="nav-link" href="/stats">Stat</a>
                     <a class="nav-link" href="/reports">Reports</a>
                 <?php endif ?>
                 <form method="post" action="/logout">

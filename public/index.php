@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Controllers\AuthController;
 use App\Controllers\PageController;
 use App\Controllers\ReportController;
+use App\Controllers\StatController;
 use App\Core\Database;
 use App\Core\Router;
 use App\Core\View;
@@ -42,6 +43,7 @@ $authService = new AuthService($userRepository, $activityLoggerService);
 $authController = new AuthController($view, $authService);
 $pageController = new PageController($view, $authService, $activityLoggerService);
 $reportController = new ReportController($view, $eventRepository, $authService);
+$statController = new StatController($view, $authService, $eventRepository, $userRepository);
 
 // VARIABLES
 $isLoggedIn = $authService->isLoggedIn();
@@ -68,6 +70,7 @@ if($isLoggedIn) {
 
     if($authService->currentUser()->isAdmin()) {
         $router->get('/reports', [$reportController, 'report']);
+        $router->get('/stats', [$statController, 'stats']);
     }
 }
 

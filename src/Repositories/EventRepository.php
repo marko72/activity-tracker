@@ -46,4 +46,31 @@ final class EventRepository
 
         return $stmt->fetchAll();
     }
+
+    public function get(array $filters = []): array
+    {
+        $sql = <<<'SQL'
+            SELECT
+                events.created_at AS created_at,
+                users.email AS 'email',
+                action,
+                target
+            FROM events
+            INNER JOIN users ON events.user_id = users.id
+        SQL;
+
+        if(!empty($filters)) {
+            $sql .= ' WHERE ' . implode(' AND ', array_map(fn($filter) => $filter . "=:" . $filter, array_keys($filters)));
+        }
+
+        $sql .= ' ORDER BY created_at DESC';
+        $sql .= ' LIMIT 100';
+        
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($filters);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+
 }
