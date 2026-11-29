@@ -54,7 +54,7 @@ final class AuthService
 
     public function isLoggedIn(): bool
     {
-        return isset($_SESSION['user_id']);
+        return $this->currentUser() ? true : false;
     }
 
     public function register(string $email, string $password): int
