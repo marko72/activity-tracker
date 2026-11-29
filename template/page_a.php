@@ -24,7 +24,7 @@
 
         fetch('/page-a/buy-cow', {'method': 'POST'})
             .then(response => {
-                if(!response.ok) {
+                if(!response.ok || response.redirected) {
                     throw new Error();
                 }
                 

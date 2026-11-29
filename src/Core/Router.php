@@ -27,12 +27,17 @@ final class Router {
         $handler = $this->routes[$method][$path] ?? null;
 
         if($handler === null) {
-            http_response_code(404);
-            echo '404 | Not Found';
+            $this->notFound();
 
             return;
         }
 
         $handler();
+    }
+
+    public function notFound(): void
+    {
+        http_response_code(404);
+        echo '404 | Not Found';
     }
 }

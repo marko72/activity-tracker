@@ -45,33 +45,34 @@ $pageController = new PageController($view, $authService, $activityLoggerService
 $reportController = new ReportController($view, $eventRepository, $authService);
 $statController = new StatController($view, $authService, $eventRepository, $userRepository);
 
-// VARIABLES
-$isLoggedIn = $authService->isLoggedIn();
+// MIDDLEWARE
+$guest = fn(callable $handler) => fn() => $authService->isLoggedIn()
+    ? header('Location: /page-a')
+    : $handler();
 
-if(!$isLoggedIn){
-    $router->get('/', fn() => header('Location: /login'));
+$auth = fn(callable $handler) => fn() => $authService->isLoggedIn()
+    ? $handler()
+    : header('Location: /login');
 
-    $router->get('/login', [$authController, 'showLogin']);
-    $router->post('/login', [$authController, 'login']);
-    
-    $router->get('/register', [$authController, 'showRegister']);
-    $router->post('/register', [$authController, 'register']);
-}
+$admin = fn(callable $handler) => fn() => $authService->currentUser()?->isAdmin()
+    ? $handler()
+    : $router->notFound();
 
-if($isLoggedIn) {
-    
-    $router->get('/', fn() => header('Location: /page-a'));
-    $router->post('/logout', [$authController, 'logout']);
-    $router->get('/page-a', [$pageController, 'pageA']);
-    $router->post('/page-a/buy-cow', [$pageController, 'buyCow']);
+// ROUTES
+$router->get('/', fn() => header('Location: ' . ($authService->isLoggedIn() ? '/page-a' : '/login')));
 
-    $router->get('/page-b', [$pageController, 'pageB']);
-    $router->post('/page-b/download', [$pageController, 'download']);
+$router->get('/login', $guest([$authController, 'showLogin']));
+$router->post('/login', $guest([$authController, 'login']));
+$router->get('/register', $guest([$authController, 'showRegister']));
+$router->post('/register', $guest([$authController, 'register']));
 
-    if($authService->currentUser()->isAdmin()) {
-        $router->get('/reports', [$reportController, 'report']);
-        $router->get('/stats', [$statController, 'stats']);
-    }
-}
+$router->post('/logout', $auth([$authController, 'logout']));
+$router->get('/page-a', $auth([$pageController, 'pageA']));
+$router->post('/page-a/buy-cow', $auth([$pageController, 'buyCow']));
+$router->get('/page-b', $auth([$pageController, 'pageB']));
+$router->post('/page-b/download', $auth([$pageController, 'download']));
+
+$router->get('/stats', $admin([$statController, 'stats']));
+$router->get('/reports', $admin([$reportController, 'report']));
 
 $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);

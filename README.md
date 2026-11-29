@@ -95,7 +95,10 @@ Each event stores the user, action, target, IP address and time.
 - The stats date filter is inclusive on both ends. Results are paginated,
   20 per page.
 - All times are stored and shown in UTC (MySQL container default).
-- Users without access to a page get `404 Not Found`.
+- Guests opening Page A or B are redirected to `/login`; logged-in users
+  opening `/login` or `/register` are redirected to `/page-a`.
+- Admin pages return `404 Not Found` to everyone except admins, so their
+  existence is not revealed.
 
 ## Project structure
 
