@@ -89,7 +89,8 @@ Each event stores the user, action, target, IP address and time.
   `registration` and `login` are recorded.
 - "Buy a cow" is sent with a `fetch` POST request, so the click does not
   reload the page and does not record another `view_page`. The button is
-  shown again on the next visit.
+  shown again on the next visit: repeated purchases are allowed on purpose,
+  because the report counts every click and a user may buy more than one cow.
 - The downloaded file is a small dummy `dummy.exe` stored in `storage/`
   (outside the web root) and sent by PHP, so the click is recorded first.
 - The stats date filter is inclusive on both ends. Results are paginated,
