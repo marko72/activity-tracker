@@ -47,7 +47,7 @@ final class EventRepository
         return $stmt->fetchAll();
     }
 
-    public function get(array $filters = []): array
+    public function get(array $filters, int $limit, int $offset): array
     {
         $sql = <<<'SQL'
             SELECT
@@ -59,18 +59,61 @@ final class EventRepository
             INNER JOIN users ON events.user_id = users.id
         SQL;
 
-        if(!empty($filters)) {
-            $sql .= ' WHERE ' . implode(' AND ', array_map(fn($filter) => $filter . "=:" . $filter, array_keys($filters)));
-        }
+        [$where, $params] = $this->buildWhere($filters);
+        $params['limit'] = $limit;
+        $params['offset'] = $offset;
 
-        $sql .= ' ORDER BY created_at DESC';
-        $sql .= ' LIMIT 100';
+        $sql .= $where;
+
+        $sql .= ' ORDER BY events.created_at DESC, events.id DESC';
+        $sql .= ' LIMIT :limit OFFSET :offset';
         
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($filters);
+        $stmt->execute($params);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function count(array $filters): int 
+    {
+        [$whereSql, $params] = $this->buildWhere($filters);
+
+        $sql = 'SELECT COUNT(*) FROM events' . $whereSql;
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return (int) $stmt->fetchColumn();    
+    }
+
+    private function buildWhere(array $filters): array 
+    {
+        $where = [];
+        $params = [];
+
+        if (isset($filters['user_id'])) {
+            $where[] = 'events.user_id = :user_id';
+            $params['user_id'] = $filters['user_id'];
+        }
+
+        if (isset($filters['action'])) {
+            $where[] = 'events.action = :action';
+            $params['action'] = $filters['action'];
+        }
+
+        if (isset($filters['date_from'])) {
+            $where[] = 'events.created_at >= :date_from';
+            $params['date_from'] = $filters['date_from'];
+        }
+
+        if (isset($filters['date_to'])) {
+            $where[] = 'events.created_at < :date_to + INTERVAL 1 DAY';
+            $params['date_to'] = $filters['date_to'];
+        }
+
+        $whereSql = $where !== [] ? ' WHERE ' . implode(' AND ', $where) : '';
+
+        return [$whereSql, $params];
+    }
 
 }
