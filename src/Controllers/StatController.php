@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Paginator;
 use App\Core\View;
 use App\Models\Action;
 use App\Repositories\EventRepository;
@@ -16,9 +17,11 @@ final class StatController {
 
     public function stats() 
     {
+        $page = max(1, (int) ($_GET['page'] ?? 1));
         $filters = $this->prepareFilters();
 
-        $pagination = $this->paginate($filters);
+        $totalEvents = $this->eventRepository->count($filters);
+        $pagination = Paginator::paginate($totalEvents, $page);
         
         $title = 'Stats';
         $currentUser = $this->authService->currentUser();
@@ -29,26 +32,6 @@ final class StatController {
         $events = $this->eventRepository->get($filters, $pagination['perPage'], $pagination['offset']);
         
         echo $this->view->render('/admin/stats/index', compact('currentUser', 'title', 'users', 'actions', 'events', 'filters', 'pagination'));
-    }
-
-    private function paginate(array $filters): array
-    {
-        $perPage = 20;
-        $page = max(1, (int) ($_GET['page'] ?? 1));
-
-        $totalEvents = $this->eventRepository->count($filters);
-        $totalPages = max(1, (int) ceil($totalEvents / $perPage));
-        $page = min($page, $totalPages);
-
-        $offset = ($page - 1) * $perPage;
-
-        return [
-            'page' => $page,
-            'perPage' => $perPage,
-            'offset' => $offset,
-            'total' => $totalEvents,
-            'lastPage' => $totalPages,
-        ];
     }
 
     private function prepareFilters(): array

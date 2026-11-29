@@ -1,6 +1,6 @@
 <h1 class="h3 mb-4">Stats</h1>
 
-<?php require __DIR__ . "/partials/filters.php" ?>
+<?= $this->partial('admin/stats/partials/filters', compact('filters', 'users', 'actions')) ?>
 
 <div class="card mb-4">
     <div class="card-header">Events <span class="text-muted">(<?= $pagination['total'] ?>)</span></div>
@@ -32,6 +32,7 @@
             </div>
         <?php endif; ?>
     </div>
-    <?php require __DIR__ . '/partials/pagination.php' ?>
+    <?php $pageUrl = fn(int $number): string => '/stats?' . http_build_query(array_merge($filters, ['page' => $number])); ?>
+    <?= $this->partial('partials/pagination', compact('pageUrl', 'pagination')) ?>
 </div>
 

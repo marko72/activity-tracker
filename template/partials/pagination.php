@@ -1,6 +1,4 @@
 <?php
-    $pageUrl = fn(int $number): string => '/stats?' . http_build_query(array_merge($filters, ['page' => $number]));
-
     $start = max(2, $pagination['page'] - 2);
     $end = min($pagination['lastPage'] - 1, $pagination['page'] + 2);
 ?>

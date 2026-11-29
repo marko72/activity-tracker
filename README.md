@@ -105,22 +105,26 @@ Each event stores the user, action, target, IP address and time.
 ```
 public/          front controller (index.php) and .htaccess
 src/
-  Core/          Router, View, Database
+  Core/          Router, View, Database, Paginator
   Controllers/   handle the request and render a template
   Services/      authentication and activity logging
   Repositories/  SQL queries (PDO prepared statements)
   Models/        User and enums (Role, Action, Target)
 template/        PHP templates (layout, auth, pages, admin)
+  partials/      shared template parts (pagination)
 config/          configuration read from environment variables
 database/        init.sql (schema and demo admin)
 storage/         file served by the download button
 ```
 
 Request flow: `Router` → `Controller` → `Service` → `Repository` → `PDO`.
-Services hold the logic (authentication, session, what gets logged). The
-read-only admin pages (`/stats`, `/reports`) have no such logic, so their
-controllers query the repository directly.
-Dependencies are wired by hand in `public/index.php`.
+Services hold the logic (authentication, session, what gets logged).
+A controller that only reads data and has no such logic may use a
+repository directly (currently `/stats` and `/reports`). SQL is always
+in repositories only.
+
+Dependencies, routes and access guards (`guest`, `auth`, `admin`) are
+wired by hand in `public/index.php`.
 
 ## Reset the database
 

@@ -17,6 +17,11 @@ final class View
         return $this->renderFile('layout', $data + ['content' => $content]);
     }
 
+    public function partial(string $template, array $data = []): string
+    {
+        return $this->renderFile($template, $data);
+    }
+
     public function e(?string $value): string
     {
         return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
