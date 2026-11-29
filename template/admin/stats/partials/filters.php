@@ -14,10 +14,10 @@
             <label for="user_id" class="form-label">User</label>
             <select id="user_id" name="user_id" class="form-select">
                 <option value="">All users</option>
-                <?php foreach ($users as $user): ?>
-                    <option value="<?= $user->id ?>"
-                        <?= (string) $user->id === (string) ($filters['user_id'] ?? '') ? 'selected' : '' ?>>
-                        <?= $this->e($user->email) ?>
+                <?php foreach ($users as $id => $email): ?>
+                    <option value="<?= $id ?>"
+                        <?= (string) $id === (string) ($filters['user_id'] ?? '') ? 'selected' : '' ?>>
+                        <?= $this->e($email) ?>
                     </option>
                 <?php endforeach; ?>
             </select>

@@ -37,19 +37,9 @@ final class UserRepository {
         return (int) $this->pdo->lastInsertId();
     }
 
-    public function all(?array $fields = []) 
+    public function emailsById(): array
     {
-        $sql = 'SELECT ';
-        if(!empty($fields)) {
-            $sql .= implode(', ', $fields);
-        }
-
-        if(empty($fields)) {
-            $sql .= "* ";
-        }
-
-        $sql .= " FROM users";
-
-        return $this->pdo->query($sql)->fetchAll(PDO::FETCH_CLASS);
+        return $this->pdo->query('SELECT id, email FROM users ORDER BY email')
+            ->fetchAll(PDO::FETCH_KEY_PAIR);
     }
 }

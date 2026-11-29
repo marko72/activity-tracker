@@ -23,7 +23,7 @@ final class StatController {
         $title = 'Stats';
         $currentUser = $this->authService->currentUser();
 
-        $users = $this->userRepository->all(['id', 'email']);
+        $users = $this->userRepository->emailsById();
         $actions = Action::cases();
 
         $events = $this->eventRepository->get($filters, $pagination['perPage'], $pagination['offset']);
