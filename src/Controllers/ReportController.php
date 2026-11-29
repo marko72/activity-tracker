@@ -23,6 +23,6 @@ final class ReportController {
         $daily = $this->eventRepository->countsByDay();
         $currentUser = $this->authService->currentUser();
 
-        echo $this->view->render('/admin/report', compact('title', 'daily', 'currentUser'));
+        echo $this->view->render('/admin/report/index', compact('title', 'daily', 'currentUser'));
     }
 }
