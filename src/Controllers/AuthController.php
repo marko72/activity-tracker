@@ -15,7 +15,6 @@ final class AuthController
     {
         echo $this->view->render('auth/login', [
             'title' => 'Login',
-            'currentUser' => $this->authService->currentUser(),
         ]);
     }
 

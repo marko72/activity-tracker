@@ -38,12 +38,16 @@ $userRepository = new UserRepository($pdo);
 $activityLoggerService = new ActivityLoggerService($eventRepository);
 $authService = new AuthService($userRepository, $activityLoggerService);
 
-
 // CONTROLLERS
 $authController = new AuthController($view, $authService);
 $pageController = new PageController($view, $authService, $activityLoggerService);
-$reportController = new ReportController($view, $eventRepository, $authService);
-$statController = new StatController($view, $authService, $eventRepository, $userRepository);
+$reportController = new ReportController($view, $eventRepository);
+$statController = new StatController($view, $eventRepository, $userRepository);
+
+// SHARED VALUES
+$currentUser = $authService->currentUser();
+
+$view->share('currentUser', $currentUser);
 
 // MIDDLEWARE
 $guest = fn(callable $handler) => fn() => $authService->isLoggedIn()

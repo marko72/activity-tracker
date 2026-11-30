@@ -6,6 +6,8 @@ namespace App\Core;
 
 final class View
 {
+    private array $shared = [];
+
     public function __construct(private string $templatesPath)
     {
     }
@@ -29,11 +31,18 @@ final class View
 
     private function renderFile(string $template, array $data): string
     {
+        $data = [...$this->shared, ...$data];
+
         extract($data, EXTR_SKIP);
         ob_start();
         
         require $this->templatesPath . '/' . $template . '.php';
 
         return (string) ob_get_clean();
+    }
+
+    public function share(string $key, mixed $value): void 
+    {
+        $this->shared[$key] = $value;
     }
 }

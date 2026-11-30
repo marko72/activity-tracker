@@ -21,7 +21,7 @@ final class PageController {
         $currentUser = $this->authService->currentUser();
         $this->activityLoggerService->log($currentUser->id, Action::ViewPage, Target::Page_A);
 
-        echo $this->view->render('page_a', compact('currentUser'));
+        echo $this->view->render('page_a');
     }
 
     public function pageB(): void
@@ -29,7 +29,7 @@ final class PageController {
         $currentUser = $this->authService->currentUser();
         $this->activityLoggerService->log($currentUser->id, Action::ViewPage, Target::Page_B);
 
-        echo $this->view->render('page_b', compact('currentUser'));
+        echo $this->view->render('page_b');
     }
 
     public function buyCow(): void 

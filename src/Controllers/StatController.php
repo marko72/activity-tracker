@@ -9,10 +9,9 @@ use App\Core\View;
 use App\Models\Action;
 use App\Repositories\EventRepository;
 use App\Repositories\UserRepository;
-use App\Services\AuthService;
 
 final class StatController {
-    public function __construct(private View $view, private AuthService $authService, private EventRepository $eventRepository, private UserRepository $userRepository) {
+    public function __construct(private View $view, private EventRepository $eventRepository, private UserRepository $userRepository) {
     }
 
     public function stats() 
@@ -24,14 +23,13 @@ final class StatController {
         $pagination = Paginator::paginate($totalEvents, $page);
         
         $title = 'Stats';
-        $currentUser = $this->authService->currentUser();
 
         $users = $this->userRepository->emailsById();
         $actions = Action::cases();
 
         $events = $this->eventRepository->get($filters, $pagination['perPage'], $pagination['offset']);
         
-        echo $this->view->render('/admin/stats/index', compact('currentUser', 'title', 'users', 'actions', 'events', 'filters', 'pagination'));
+        echo $this->view->render('/admin/stats/index', compact('title', 'users', 'actions', 'events', 'filters', 'pagination'));
     }
 
     private function prepareFilters(): array
